@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PPS Dashboard 2568 – โรงพยาบาลพังงา</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #F4F6FB;
+  --surface: #FFFFFF;
+  --surface2: #EEF2F9;
+  --border: #DDE3F0;
+  --navy: #1A2B5C;
+  --blue: #2B5CE6;
+  --blue-light: #4A7BFF;
+  --blue-pale: #E8EEFF;
+  --teal: #0A9BAD;
+  --teal-pale: #E0F7FA;
+  --green: #1B9E5B;
+  --green-pale: #E8F8EF;
+  --amber: #E07A12;
+  --amber-pale: #FFF3E0;
+  --red: #D63031;
+  --red-pale: #FDECEA;
+  --purple: #7C3AED;
+  --purple-pale: #F3EEFF;
+  --gray1: #1E2438;
+  --gray2: #3D4566;
+  --gray3: #6B7499;
+  --gray4: #9CA3C4;
+  --gray5: #C8CEDF;
+  --font-th: 'Sarabun', sans-serif;
+  --font-mono: 'Space Mono', monospace;
+  --shadow-sm: 0 1px 4px rgba(27,43,92,0.07);
+  --shadow: 0 4px 16px rgba(27,43,92,0.10);
+  --radius: 14px;
+  --radius-sm: 8px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font-th);background:var(--bg);color:var(--gray1);font-size:15px;line-height:1.65;min-height:100vh;}
+
+/* HEADER */
+.header{background:linear-gradient(135deg,#1A2B5C 0%,#2B5CE6 55%,#0A9BAD 100%);position:relative;overflow:hidden;}
+.header::before{content:'';position:absolute;width:480px;height:480px;border-radius:50%;background:rgba(255,255,255,0.04);right:-60px;top:-200px;}
+.header::after{content:'';position:absolute;width:280px;height:280px;border-radius:50%;background:rgba(10,155,173,0.14);right:220px;bottom:-150px;}
+.header-inner{max-width:1400px;margin:0 auto;padding:26px 36px 22px;position:relative;z-index:2;display:flex;align-items:center;gap:22px;flex-wrap:wrap;}
+.header-logo{width:54px;height:54px;background:rgba(255,255,255,0.15);border:2px solid rgba(255,255,255,0.28);border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:25px;flex-shrink:0;}
+.header-text{flex:1;min-width:220px;}
+.header-title{font-size:21px;font-weight:700;color:#fff;letter-spacing:0.2px;line-height:1.3;}
+.header-sub{font-size:13px;color:rgba(255,255,255,0.7);margin-top:3px;}
+.header-badges{display:flex;gap:9px;flex-wrap:wrap;}
+.hbadge{background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.24);color:#fff;border-radius:20px;padding:5px 13px;font-size:12px;font-weight:500;white-space:nowrap;}
+
+/* NAV */
+.nav-wrap{background:var(--surface);border-bottom:2px solid var(--border);position:sticky;top:0;z-index:100;box-shadow:0 2px 10px rgba(27,43,92,0.06);}
+.nav-inner{max-width:1400px;margin:0 auto;padding:0 36px;display:flex;gap:0;overflow-x:auto;}
+.nav-tab{padding:13px 19px;font-size:14px;font-weight:600;color:var(--gray3);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;transition:all 0.2s;display:flex;align-items:center;gap:7px;font-family:var(--font-th);background:none;border-top:none;border-left:none;border-right:none;}
+.nav-tab:hover{color:var(--blue);background:var(--blue-pale);}
+.nav-tab.active{color:var(--blue);border-bottom-color:var(--blue);background:var(--blue-pale);}
+
+/* LAYOUT */
+.page-section{display:none;}
+.page-section.active{display:block;}
+.content{max-width:1400px;margin:0 auto;padding:26px 36px 48px;}
+
+/* SECTION HEADERS */
+.sec-head{margin-bottom:18px;display:flex;align-items:flex-end;gap:13px;}
+.sec-title{font-size:17px;font-weight:700;color:var(--navy);}
+.sec-sub{font-size:12.5px;color:var(--gray3);margin-top:2px;}
+.sec-line{flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent);margin-bottom:5px;}
+
+/* KPI */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:15px;margin-bottom:24px;}
+.kpi-card{background:var(--surface);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow-sm);border:1px solid var(--border);position:relative;overflow:hidden;transition:box-shadow 0.2s,transform 0.2s;}
+.kpi-card:hover{box-shadow:var(--shadow);transform:translateY(-2px);}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;border-radius:var(--radius) var(--radius) 0 0;}
+.kpi-card.blue::before{background:linear-gradient(90deg,var(--blue),var(--blue-light));}
+.kpi-card.teal::before{background:linear-gradient(90deg,var(--teal),#26C6DA);}
+.kpi-card.green::before{background:linear-gradient(90deg,var(--green),#43E086);}
+.kpi-card.amber::before{background:linear-gradient(90deg,var(--amber),#FFC947);}
+.kpi-card.red::before{background:linear-gradient(90deg,var(--red),#FF6B6B);}
+.kpi-card.purple::before{background:linear-gradient(90deg,var(--purple),#A78BFA);}
+.kpi-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;margin-bottom:11px;}
+.kpi-card.blue .kpi-icon{background:var(--blue-pale);}
+.kpi-card.teal .kpi-icon{background:var(--teal-pale);}
+.kpi-card.green .kpi-icon{background:var(--green-pale);}
+.kpi-card.amber .kpi-icon{background:var(--amber-pale);}
+.kpi-card.red .kpi-icon{background:var(--red-pale);}
+.kpi-card.purple .kpi-icon{background:var(--purple-pale);}
+.kpi-num{font-size:29px;font-weight:800;line-height:1;font-family:var(--font-mono);margin-bottom:4px;}
+.kpi-card.blue .kpi-num{color:var(--blue);}
+.kpi-card.teal .kpi-num{color:var(--teal);}
+.kpi-card.green .kpi-num{color:var(--green);}
+.kpi-card.amber .kpi-num{color:var(--amber);}
+.kpi-card.red .kpi-num{color:var(--red);}
+.kpi-card.purple .kpi-num{color:var(--purple);}
+.kpi-label{font-size:13px;color:var(--gray2);font-weight:500;line-height:1.4;}
+.kpi-sub{font-size:11.5px;color:var(--gray4);margin-top:2px;}
+
+/* GRID */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px;}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-bottom:18px;}
+.grid-2-1{display:grid;grid-template-columns:2fr 1fr;gap:18px;margin-bottom:18px;}
+@media(max-width:900px){.grid-2,.grid-3,.grid-2-1{grid-template-columns:1fr;}.content{padding:18px 16px 40px;}.header-inner{padding:18px 16px;}}
+
+/* CARD */
+.card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow-sm);border:1px solid var(--border);padding:20px 20px 16px;}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;}
+.card-title{font-size:15px;font-weight:700;color:var(--navy);line-height:1.35;}
+.card-subtitle{font-size:12px;color:var(--gray3);margin-top:2px;}
+
+/* BADGE */
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 9px;border-radius:20px;font-size:11.5px;font-weight:600;}
+.badge-blue{background:var(--blue-pale);color:var(--blue);}
+.badge-teal{background:var(--teal-pale);color:var(--teal);}
+.badge-green{background:var(--green-pale);color:var(--green);}
+.badge-amber{background:var(--amber-pale);color:var(--amber);}
+.badge-red{background:var(--red-pale);color:var(--red);}
+.badge-gray{background:var(--surface2);color:var(--gray3);}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+thead th{background:var(--surface2);color:var(--navy);font-weight:700;padding:11px 13px;text-align:left;border-bottom:2px solid var(--border);white-space:nowrap;}
+tbody tr{border-bottom:1px solid var(--border);}
+tbody tr:hover{background:var(--blue-pale);}
+tbody td{padding:10px 13px;color:var(--gray2);vertical-align:middle;}
+.tbl-num{font-family:var(--font-mono);font-size:13px;font-weight:700;}
+
+/* ALERT */
+.alert{border-radius:var(--radius-sm);padding:13px 16px;margin-bottom:13px;display:flex;gap:11px;align-items:flex-start;font-size:13.5px;line-height:1.55;}
+.alert-red{background:var(--red-pale);border-left:4px solid var(--red);color:#7A1515;}
+.alert-amber{background:var(--amber-pale);border-left:4px solid var(--amber);color:#7A3D00;}
+.alert-green{background:var(--green-pale);border-left:4px solid var(--green);color:#0A4D2B;}
+.alert-blue{background:var(--blue-pale);border-left:4px solid var(--blue);color:#0D2B8A;}
+.alert-icon{font-size:17px;flex-shrink:0;margin-top:1px;}
+
+/* PROGRESS */
+.prog-wrap{margin-bottom:11px;}
+.prog-label{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;color:var(--gray2);}
+.prog-label span:last-child{font-weight:700;font-family:var(--font-mono);font-size:12px;}
+.prog-bar{height:9px;background:var(--surface2);border-radius:999px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:999px;transition:width 1.2s cubic-bezier(.4,0,.2,1);}
+
+/* LEGEND */
+.legend-row{display:flex;flex-direction:column;gap:10px;justify-content:center;}
+.legend-item{display:flex;align-items:center;gap:9px;font-size:13.5px;}
+.legend-dot{width:12px;height:12px;border-radius:3px;flex-shrink:0;}
+.legend-val{font-weight:700;font-family:var(--font-mono);color:var(--gray1);margin-left:auto;}
+
+/* WARD GRID */
+.ward-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;}
+.ward-tile{border-radius:10px;padding:12px 14px;border:1px solid transparent;position:relative;}
+.ward-name{font-size:13px;font-weight:700;margin-bottom:2px;}
+.ward-pct{font-size:25px;font-weight:800;font-family:var(--font-mono);line-height:1;}
+.ward-info{font-size:11px;margin-top:3px;opacity:0.72;}
+.ward-bar{margin-top:7px;height:5px;border-radius:999px;background:rgba(0,0,0,0.08);}
+.ward-bar-fill{height:100%;border-radius:999px;}
+
+/* ORG LIST */
+.org-list{display:flex;flex-direction:column;gap:8px;}
+.org-row{display:flex;align-items:center;gap:9px;}
+.org-name{font-size:13px;flex:0 0 155px;font-style:italic;color:var(--gray2);}
+.org-bar-wrap{flex:1;height:24px;background:var(--surface2);border-radius:6px;overflow:hidden;position:relative;}
+.org-bar-fill{height:100%;border-radius:6px;display:flex;align-items:center;padding-left:8px;}
+.org-bar-num{font-size:12px;font-weight:700;font-family:var(--font-mono);color:#fff;}
+
+/* PRIORITY */
+.prio-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:15px;}
+.prio-card{border-radius:var(--radius);padding:17px;border:1px solid;}
+.prio-card.p1{background:#FFF5F5;border-color:#FFCDD2;}
+.prio-card.p2{background:#FFFDE7;border-color:#FFF59D;}
+.prio-card.p3{background:#F3F8FF;border-color:#BBDEFB;}
+.prio-head{font-size:14px;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:7px;}
+.prio-card.p1 .prio-head{color:#B71C1C;}
+.prio-card.p2 .prio-head{color:#E65100;}
+.prio-card.p3 .prio-head{color:#0D47A1;}
+.prio-item{font-size:13px;color:var(--gray2);padding:5px 0;border-bottom:1px dashed var(--border);display:flex;gap:7px;}
+.prio-item:last-child{border-bottom:none;}
+.prio-item::before{content:'→';color:var(--gray4);flex-shrink:0;}
+
+/* INFO GRID */
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.info-item{display:flex;flex-direction:column;gap:2px;}
+.info-key{font-size:12px;color:var(--gray4);font-weight:500;}
+.info-val{font-size:14px;font-weight:700;color:var(--gray1);}
+
+/* SP GAUGE */
+.sp-gauge-wrap{text-align:center;padding:8px 0;}
+.sp-gauge-num{font-size:50px;font-weight:800;font-family:var(--font-mono);color:var(--red);line-height:1;}
+.sp-gauge-label{font-size:13px;color:var(--gray3);margin-top:4px;}
+
+.divider{height:1px;background:var(--border);margin:18px 0;}
+
+/* FOOTER */
+.footer{text-align:center;padding:18px;font-size:12px;color:var(--gray4);border-top:1px solid var(--border);background:var(--surface);margin-top:12px;}
+
+/* ANIMATION */
+.fade-up{opacity:0;transform:translateY(16px);animation:fadeUp 0.45s ease forwards;}
+@keyframes fadeUp{to{opacity:1;transform:translateY(0);}}
+.fade-up:nth-child(1){animation-delay:0.05s}
+.fade-up:nth-child(2){animation-delay:0.10s}
+.fade-up:nth-child(3){animation-delay:0.15s}
+.fade-up:nth-child(4){animation-delay:0.20s}
+.fade-up:nth-child(5){animation-delay:0.25s}
+.fade-up:nth-child(6){animation-delay:0.30s}
+
+@media(max-width:700px){.prio-grid{grid-template-columns:1fr;}.kpi-grid{grid-template-columns:1fr 1fr;}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-inner">
+    <div class="header-logo">🏥</div>
+    <div class="header-text">
+      <div class="header-title">Antibiotic Point Prevalence Survey 2568<br>โรงพยาบาลพังงา — Phang Nga Hospital</div>
+      <div class="header-sub">การสำรวจความชุกของการใช้ยาต้านจุลชีพ &nbsp;·&nbsp; สำรวจ 8–12 กันยายน 2568</div>
+    </div>
+    <div class="header-badges">
+      <span class="hbadge">🏨 215 เตียง</span>
+      <span class="hbadge">📋 156 ผู้ป่วย</span>
+      <span class="hbadge">💊 119 Rx</span>
+      <span class="hbadge">⚕️ Level S · Academy A</span>
+    </div>
+  </div>
+</header>
+
+<!-- NAV -->
+<nav class="nav-wrap">
+  <div class="nav-inner">
+    <button class="nav-tab active" onclick="switchTab(0)">📊 ภาพรวม</button>
+    <button class="nav-tab" onclick="switchTab(1)">🏥 ข้อมูลผู้ป่วย</button>
+    <button class="nav-tab" onclick="switchTab(2)">💊 ยา &amp; AWaRe</button>
+    <button class="nav-tab" onclick="switchTab(3)">🔬 เชื้อก่อโรค</button>
+    <button class="nav-tab" onclick="switchTab(4)">🩺 SP &amp; ความเหมาะสม</button>
+    <button class="nav-tab" onclick="switchTab(5)">🎯 ข้อเสนอแนะ</button>
+  </div>
+</nav>
+
+<!-- ═══════════════════ TAB 0: ภาพรวม ═══════════════════ -->
+<section class="page-section active" id="tab0">
+<div class="content">
+
+  <div class="kpi-grid">
+    <div class="kpi-card blue fade-up">
+      <div class="kpi-icon">📊</div>
+      <div class="kpi-num">51.3%</div>
+      <div class="kpi-label">Prevalence Rate (ความชุก)</div>
+      <div class="kpi-sub">80/156 ผู้ป่วยได้รับยาต้านจุลชีพ</div>
+    </div>
+    <div class="kpi-card teal fade-up">
+      <div class="kpi-icon">💊</div>
+      <div class="kpi-num">119</div>
+      <div class="kpi-label">Prescriptions (ใบสั่งยา)</div>
+      <div class="kpi-sub">เฉลี่ย 1.49 รายการ/ผู้ป่วย</div>
+    </div>
+    <div class="kpi-card amber fade-up">
+      <div class="kpi-icon">🏢</div>
+      <div class="kpi-num">15</div>
+      <div class="kpi-label">Wards ที่สำรวจ</div>
+      <div class="kpi-sub">266 เตียงสำรวจ · 156 ราย</div>
+    </div>
+    <div class="kpi-card red fade-up">
+      <div class="kpi-icon">⚠️</div>
+      <div class="kpi-num">31.9%</div>
+      <div class="kpi-label">Access Antibiotics (AWaRe)</div>
+      <div class="kpi-sub">ต่ำกว่าเป้า WHO ≥60% ❌</div>
+    </div>
+    <div class="kpi-card purple fade-up">
+      <div class="kpi-icon">🦠</div>
+      <div class="kpi-num">112</div>
+      <div class="kpi-label">Organisms พบทั้งหมด</div>
+      <div class="kpi-sub">A. baumannii สูงสุด (n=28) ⚠️</div>
+    </div>
+    <div class="kpi-card green fade-up">
+      <div class="kpi-icon">✅</div>
+      <div class="kpi-num">94.2%</div>
+      <div class="kpi-label">อัตราหาย (Recovered)</div>
+      <div class="kpi-sub">147/156 ผู้ป่วย</div>
+    </div>
+  </div>
+
+  <div class="alert alert-red">
+    <span class="alert-icon">🚨</span>
+    <div><strong>ปัญหาเร่งด่วน:</strong> Surgical Prophylaxis นานเกิน 24 ชั่วโมง <strong>78.9%</strong> (15/19) — ขัดกับแนวทาง ASHP/IDSA/SHEA ที่กำหนด ≤24h &nbsp;·&nbsp; Access antibiotic <strong>31.9%</strong> ต่ำกว่าเป้า WHO ≥60%</div>
+  </div>
+  <div class="alert alert-amber">
+    <span class="alert-icon">⚠️</span>
+    <div><strong>เฝ้าระวัง MDRO:</strong> <em>A. baumannii</em> พบสูงสุด (n=28) — ตรวจ CRAB &nbsp;·&nbsp; Meropenem 7.6% + Vancomycin 5.0% ใน ICU &nbsp;·&nbsp; Empiric treatment สูง 91.0%</div>
+  </div>
+  <div class="alert alert-blue">
+    <span class="alert-icon">ℹ️</span>
+    <div><strong>บริบท:</strong> Prevalence <strong>51.3%</strong> สูงกว่าค่าเฉลี่ย ASEAN (36–44%) &nbsp;·&nbsp; ด้านบวก: ไม่มี Reserve antibiotic (0%) &nbsp;·&nbsp; Route appropriateness 100%</div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">สัดส่วนการติดเชื้อ</div>
+          <div class="card-subtitle">CAI / HAI / ผ่าตัด / ไม่มีการติดเชื้อ (n=156)</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:20px;">
+        <div style="width:190px;height:190px;flex-shrink:0;"><canvas id="infTypeChart"></canvas></div>
+        <div class="legend-row">
+          <div class="legend-item"><div class="legend-dot" style="background:#2B5CE6"></div>CAI — ติดเชื้อชุมชน<div class="legend-val">42.9%</div></div>
+          <div class="legend-item"><div class="legend-dot" style="background:#D63031"></div>HAI — ติดเชื้อโรงพยาบาล<div class="legend-val">3.2%</div></div>
+          <div class="legend-item"><div class="legend-dot" style="background:#0A9BAD"></div>Surgery — ผ่าตัด<div class="legend-val">25.0%</div></div>
+          <div class="legend-item"><div class="legend-dot" style="background:#C8CEDF"></div>ไม่มีการติดเชื้อ<div class="legend-val">28.9%</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Indication ของยาต้านจุลชีพ</div>
+          <div class="card-subtitle">สัดส่วนข้อบ่งชี้แต่ละประเภท (n=119)</div>
+        </div>
+      </div>
+      <div style="height:190px;"><canvas id="indicationChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Ward Heatmap -->
+  <div class="sec-head">
+    <div>
+      <div class="sec-title">🏢 Prevalence แต่ละ Ward</div>
+      <div class="sec-sub">สีแดง ≥80% · ส้ม ≥60% · เหลือง ≥40% · เขียว &gt;0%</div>
+    </div>
+    <div class="sec-line"></div>
+  </div>
+  <div class="ward-grid" id="wardGrid"></div>
+
+</div>
+</section>
+
+<!-- ═══════════════════ TAB 1: ผู้ป่วย ═══════════════════ -->
+<section class="page-section" id="tab1">
+<div class="content">
+
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-head"><div class="card-title">เพศผู้ป่วย (n=156)</div></div>
+      <div style="height:180px;"><canvas id="genderChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-title">ผลลัพธ์ผู้ป่วย (Outcome)</div></div>
+      <div style="height:180px;"><canvas id="outcomeChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-title">ประเภทการรักษา</div></div>
+      <div style="height:180px;"><canvas id="treatmentChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">โรคประจำตัว (Comorbidities)</div>
+          <div class="card-subtitle">สัดส่วนใน 156 ผู้ป่วย</div>
+        </div>
+      </div>
+      <div style="margin-top:8px;">
+        <div class="prog-wrap">
+          <div class="prog-label"><span>ความดันโลหิตสูง (HTN)</span><span>58 (37.2%)</span></div>
+          <div class="prog-bar"><div class="prog-fill" style="width:37.2%;background:linear-gradient(90deg,#2B5CE6,#4A7BFF)"></div></div>
+        </div>
+        <div class="prog-wrap">
+          <div class="prog-label"><span>เบาหวาน (DM)</span><span>36 (23.1%)</span></div>
+          <div class="prog-bar"><div class="prog-fill" style="width:23.1%;background:linear-gradient(90deg,#0A9BAD,#26C6DA)"></div></div>
+        </div>
+        <div class="prog-wrap">
+          <div class="prog-label"><span>โรคหัวใจ (Heart disease)</span><span>14 (9.0%)</span></div>
+          <div class="prog-bar"><div class="prog-fill" style="width:9%;background:linear-gradient(90deg,#D63031,#FF6B6B)"></div></div>
+        </div>
+        <div class="prog-wrap">
+          <div class="prog-label"><span>โรคไต (CKD)</span><span>13 (8.3%)</span></div>
+          <div class="prog-bar"><div class="prog-fill" style="width:8.3%;background:linear-gradient(90deg,#7C3AED,#A78BFA)"></div></div>
+        </div>
+        <div class="prog-wrap">
+          <div class="prog-label"><span>โรคอื่นๆ (มะเร็ง, HIV, ตับ ฯลฯ)</span><span>&lt;8%</span></div>
+          <div class="prog-bar"><div class="prog-fill" style="width:6%;background:linear-gradient(90deg,#E07A12,#FFC947)"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">ข้อมูลโรงพยาบาล</div>
+          <div class="card-subtitle">Hospital Profile — โรงพยาบาลพังงา</div>
+        </div>
+      </div>
+      <div class="info-grid" style="margin-top:10px;">
+        <div class="info-item"><div class="info-key">โรงพยาบาล</div><div class="info-val">โรงพยาบาลพังงา</div></div>
+        <div class="info-item"><div class="info-key">ระดับ / ประเภท</div><div class="info-val">S · Academy (A)</div></div>
+        <div class="info-item"><div class="info-key">เตียงทั้งหมด (ICU)</div><div class="info-val">215 (ICU 18)</div></div>
+        <div class="info-item"><div class="info-key">วันที่สำรวจ</div><div class="info-val">8–12 ก.ย. 2568</div></div>
+        <div class="info-item"><div class="info-key">Admissions / ปี</div><div class="info-val">14,205</div></div>
+        <div class="info-item"><div class="info-key">Patient-days / ปี</div><div class="info-val">60,788</div></div>
+        <div class="info-item"><div class="info-key">Wards สำรวจ</div><div class="info-val">15 wards</div></div>
+        <div class="info-item"><div class="info-key">ผู้ป่วยสำรวจ</div><div class="info-val">156 ราย</div></div>
+        <div class="info-item"><div class="info-key">มีแนวปฏิบัติยา</div><div class="info-val" style="color:var(--green)">✅ มี</div></div>
+        <div class="info-item"><div class="info-key">Device use (ICU)</div><div class="info-val">ETT 6, MV 5, UC 5, CVC 2</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="card-title">ข้อมูลผู้ป่วยรายละเอียดแต่ละ Ward</div></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Ward</th><th>ประเภท</th><th>ผู้ป่วยทั้งหมด</th><th>ได้รับยา</th><th>Prevalence</th><th>ระดับความเสี่ยง</th></tr></thead>
+        <tbody id="wardTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+</section>
+
+<!-- ═══════════════════ TAB 2: ยา & AWaRe ═══════════════════ -->
+<section class="page-section" id="tab2">
+<div class="content">
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">WHO AWaRe Classification</div>
+          <div class="card-subtitle">การจำแนกยาตาม WHO AWaRe (n=119)</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:22px;">
+        <div style="width:190px;height:190px;flex-shrink:0;"><canvas id="awareDonut"></canvas></div>
+        <div class="legend-row" style="gap:13px;">
+          <div>
+            <div style="font-size:12px;color:var(--gray4);margin-bottom:2px;">Access (เป้า ≥60%)</div>
+            <div style="font-size:26px;font-weight:800;font-family:var(--font-mono);color:var(--green)">31.9%</div>
+            <div style="font-size:12px;color:var(--gray3)">38 รายการ</div>
+            <span class="badge badge-red" style="margin-top:3px;font-size:11px">❌ ต่ำกว่าเป้า</span>
+          </div>
+          <div>
+            <div style="font-size:12px;color:var(--gray4);margin-bottom:2px;">Watch (เป้า &lt;40%)</div>
+            <div style="font-size:26px;font-weight:800;font-family:var(--font-mono);color:var(--amber)">66.4%</div>
+            <div style="font-size:12px;color:var(--gray3)">79 รายการ</div>
+            <span class="badge badge-amber" style="margin-top:3px;font-size:11px">⚠️ สูงกว่าเป้า</span>
+          </div>
+          <div>
+            <div style="font-size:12px;color:var(--gray4);margin-bottom:2px;">Reserve (เป้า &lt;2%)</div>
+            <div style="font-size:26px;font-weight:800;font-family:var(--font-mono);color:var(--green)">0%</div>
+            <div style="font-size:12px;color:var(--gray3)">0 รายการ</div>
+            <span class="badge badge-green" style="margin-top:3px;font-size:11px">✅ ดีเยี่ยม</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">เปรียบเทียบกับเป้าหมาย WHO 2024</div>
+          <div class="card-subtitle">Access ≥60% · Watch &lt;40% · Reserve &lt;2%</div>
+        </div>
+      </div>
+      <div style="padding:8px 0;">
+        <div class="prog-wrap">
+          <div class="prog-label"><span>🟢 Access (เป้า ≥60%)</span><span style="color:var(--red)">31.9% ❌</span></div>
+          <div class="prog-bar" style="height:14px;position:relative;">
+            <div class="prog-fill" style="width:31.9%;background:linear-gradient(90deg,var(--green),#43E086)"></div>
+            <div style="position:absolute;top:0;left:60%;width:2px;height:100%;background:#D63031;opacity:0.55;"></div>
+          </div>
+          <div style="font-size:11px;color:var(--gray4);margin-top:2px;">ขาดไปอีก 28.1% จึงจะถึงเป้า</div>
+        </div>
+        <div class="prog-wrap" style="margin-top:13px;">
+          <div class="prog-label"><span>🟡 Watch (เป้า &lt;40%)</span><span style="color:var(--red)">66.4% ❌</span></div>
+          <div class="prog-bar" style="height:14px;position:relative;">
+            <div class="prog-fill" style="width:66.4%;background:linear-gradient(90deg,var(--amber),#FFC947)"></div>
+            <div style="position:absolute;top:0;left:40%;width:2px;height:100%;background:var(--green);opacity:0.55;"></div>
+          </div>
+          <div style="font-size:11px;color:var(--gray4);margin-top:2px;">เกินเป้าอยู่ 26.4%</div>
+        </div>
+        <div class="prog-wrap" style="margin-top:13px;">
+          <div class="prog-label"><span>🔴 Reserve (เป้า &lt;2%)</span><span style="color:var(--green)">0% ✅</span></div>
+          <div class="prog-bar" style="height:14px;"><div class="prog-fill" style="width:0%"></div></div>
+          <div style="font-size:11px;color:var(--gray4);margin-top:2px;">ไม่มีการใช้ Reserve antibiotics — ดีเยี่ยม ✅</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-head">
+    <div><div class="sec-title">💊 Top 10 ยาที่ใช้สูงสุด</div><div class="sec-sub">จำแนกตาม AWaRe class (n=119)</div></div>
+    <div class="sec-line"></div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div style="height:300px;"><canvas id="topAbxChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>#</th><th>ยา</th><th>n</th><th>%</th><th>AWaRe</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Ceftriaxone</td><td class="tbl-num">29</td><td class="tbl-num">24.4%</td><td><span class="badge badge-amber">Watch</span></td></tr>
+            <tr><td>2</td><td>Cefazolin</td><td class="tbl-num">12</td><td class="tbl-num">10.1%</td><td><span class="badge badge-green">Access</span></td></tr>
+            <tr><td>3</td><td>Azithromycin</td><td class="tbl-num">10</td><td class="tbl-num">8.4%</td><td><span class="badge badge-amber">Watch</span></td></tr>
+            <tr><td>4</td><td>Meropenem</td><td class="tbl-num">9</td><td class="tbl-num">7.6%</td><td><span class="badge badge-amber">Watch</span></td></tr>
+            <tr><td>5</td><td>Clindamycin</td><td class="tbl-num">9</td><td class="tbl-num">7.6%</td><td><span class="badge badge-green">Access</span></td></tr>
+            <tr><td>6</td><td>Pip-Tazo</td><td class="tbl-num">8</td><td class="tbl-num">6.7%</td><td><span class="badge badge-amber">Watch</span></td></tr>
+            <tr><td>7</td><td>Cefotaxime</td><td class="tbl-num">6</td><td class="tbl-num">5.0%</td><td><span class="badge badge-amber">Watch</span></td></tr>
+            <tr><td>8</td><td>Vancomycin</td><td class="tbl-num">6</td><td class="tbl-num">5.0%</td><td><span class="badge badge-amber">Watch</span></td></tr>
+            <tr><td>9</td><td>Ceftazidime</td><td class="tbl-num">5</td><td class="tbl-num">4.2%</td><td><span class="badge badge-amber">Watch</span></td></tr>
+            <tr><td>10</td><td>Levofloxacin</td><td class="tbl-num">5</td><td class="tbl-num">4.2%</td><td><span class="badge badge-amber">Watch</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-head">
+    <div><div class="sec-title">📦 กลุ่มยา (Drug Class)</div><div class="sec-sub">ยาต้านจุลชีพจำแนกตาม class ทั้งหมด</div></div>
+    <div class="sec-line"></div>
+  </div>
+  <div class="card">
+    <div style="height:220px;"><canvas id="drugClassChart"></canvas></div>
+  </div>
+
+</div>
+</section>
+
+<!-- ═══════════════════ TAB 3: เชื้อก่อโรค ═══════════════════ -->
+<section class="page-section" id="tab3">
+<div class="content">
+
+  <div class="kpi-grid" style="grid-template-columns:repeat(auto-fill,minmax(175px,1fr));">
+    <div class="kpi-card teal"><div class="kpi-icon">🧫</div><div class="kpi-num">297</div><div class="kpi-label">Specimens ส่งตรวจ</div></div>
+    <div class="kpi-card blue"><div class="kpi-icon">📤</div><div class="kpi-num">57.9%</div><div class="kpi-label">ส่งก่อนให้ยา</div><div class="kpi-sub">172/297</div></div>
+    <div class="kpi-card amber"><div class="kpi-icon">📥</div><div class="kpi-num">10.1%</div><div class="kpi-label">ส่งหลังให้ยา</div><div class="kpi-sub">30/297</div></div>
+    <div class="kpi-card red"><div class="kpi-icon">❌</div><div class="kpi-num">31.3%</div><div class="kpi-label">ไม่ส่งเพาะเชื้อ</div><div class="kpi-sub">93/297</div></div>
+    <div class="kpi-card purple"><div class="kpi-icon">🦠</div><div class="kpi-num">112</div><div class="kpi-label">Organisms ที่พบ</div></div>
+  </div>
+
+  <div class="grid-2-1">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">เชื้อก่อโรคที่พบบ่อย (Top Organisms)</div>
+          <div class="card-subtitle">จำแนกตาม MDRO risk และประเภท</div>
+        </div>
+      </div>
+      <div class="org-list" id="orgList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div class="card-title">สัดส่วนการส่งเพาะเชื้อ</div></div>
+      <div style="height:200px;"><canvas id="cultureChart"></canvas></div>
+      <div style="margin-top:12px;">
+        <div class="alert alert-amber" style="font-size:12.5px;margin-bottom:8px;">
+          <span class="alert-icon" style="font-size:14px;">⚠️</span>
+          <div>ไม่ส่ง <strong>31.3%</strong> — ควรส่งก่อนให้ยาเพื่อ de-escalation</div>
+        </div>
+        <div class="alert alert-blue" style="font-size:12.5px;">
+          <span class="alert-icon" style="font-size:14px;">🔬</span>
+          <div>Viral pathogens (Flu A, RSV, COVID-19) n=9 — ทบทวน ATB ที่ไม่จำเป็น</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <div class="card-title">สรุปเชื้อก่อโรค จำแนกตาม Gram, MDRO, และข้อควรระวัง</div>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>เชื้อก่อโรค</th><th>n</th><th>Gram</th><th>MDRO Risk</th><th>หมายเหตุ</th></tr></thead>
+        <tbody>
+          <tr><td><em>Acinetobacter baumannii</em></td><td class="tbl-num">28</td><td><span class="badge badge-red">Gram –</span></td><td><span class="badge badge-red">⚠️ CRAB สูง</span></td><td>ต้องตรวจ carbapenem resistance</td></tr>
+          <tr><td><em>Citrobacter freundii</em></td><td class="tbl-num">11</td><td><span class="badge badge-red">Gram –</span></td><td><span class="badge badge-amber">ตรวจ ESBL</span></td><td></td></tr>
+          <tr><td><em>Staphylococcus aureus</em></td><td class="tbl-num">11</td><td><span class="badge badge-blue">Gram +</span></td><td><span class="badge badge-amber">ตรวจ MRSA</span></td><td>Screen MRSA</td></tr>
+          <tr><td><em>Pseudomonas aeruginosa</em></td><td class="tbl-num">9</td><td><span class="badge badge-red">Gram –</span></td><td><span class="badge badge-red">⚠️ MDR-PA</span></td><td>ตรวจ MDR pattern</td></tr>
+          <tr><td><em>Klebsiella pneumoniae</em></td><td class="tbl-num">8</td><td><span class="badge badge-red">Gram –</span></td><td><span class="badge badge-amber">ESBL/KPC?</span></td><td></td></tr>
+          <tr><td><em>Escherichia coli</em></td><td class="tbl-num">7</td><td><span class="badge badge-red">Gram –</span></td><td><span class="badge badge-amber">ตรวจ ESBL</span></td><td>UTI/Bacteremia</td></tr>
+          <tr><td><em>Staphylococcus epidermidis</em></td><td class="tbl-num">7</td><td><span class="badge badge-blue">Gram +</span></td><td><span class="badge badge-gray">ต่ำ</span></td><td>ตรวจ contamination</td></tr>
+          <tr><td><em>Streptococcus pneumoniae</em></td><td class="tbl-num">6</td><td><span class="badge badge-blue">Gram +</span></td><td><span class="badge badge-gray">ปกติ</span></td><td>CAP</td></tr>
+          <tr><td>Influenza A / RSV / SARS-CoV-2</td><td class="tbl-num">7</td><td><span class="badge badge-teal">Virus</span></td><td><span class="badge badge-blue">ทบทวน</span></td><td>ทบทวนความจำเป็น ATB</td></tr>
+          <tr><td><em>Burkholderia pseudomallei</em></td><td class="tbl-num">2</td><td><span class="badge badge-red">Gram –</span></td><td><span class="badge badge-red">⚠️ เมลิออยโดสิส</span></td><td>Endemic — IV Meropenem</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+</section>
+
+<!-- ═══════════════════ TAB 4: SP & ความเหมาะสม ═══════════════════ -->
+<section class="page-section" id="tab4">
+<div class="content">
+
+  <div class="alert alert-red" style="font-size:14px;padding:15px 18px;margin-bottom:22px;">
+    <span class="alert-icon" style="font-size:20px;">🚨</span>
+    <div>
+      <strong>พบปัญหาเร่งด่วน — Surgical Prophylaxis ยาวเกินมาตรฐาน</strong><br>
+      SP นานเกิน 24 ชั่วโมง <strong>78.9%</strong> (15/19) — ขัดกับ ASHP/IDSA/SHEA/SIS 2023 ที่กำหนด Stop ยา ≤24h หลังผ่าตัด (ยกเว้น cardiac ≤48h) · ควรแก้ไขทันที
+    </div>
+  </div>
+
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-head"><div class="card-title">ระยะเวลา SP (n=19)</div></div>
+      <div class="sp-gauge-wrap">
+        <div class="sp-gauge-num">78.9%</div>
+        <div class="sp-gauge-label">SP นานเกิน 24 ชั่วโมง ❌</div>
+      </div>
+      <div style="margin-top:14px;">
+        <div class="prog-wrap">
+          <div class="prog-label"><span>Single dose ✅</span><span>2 (10.5%)</span></div>
+          <div class="prog-bar"><div class="prog-fill" style="width:10.5%;background:var(--green)"></div></div>
+        </div>
+        <div class="prog-wrap">
+          <div class="prog-label"><span>>1 dose ใน 24h ✅</span><span>2 (10.5%)</span></div>
+          <div class="prog-bar"><div class="prog-fill" style="width:10.5%;background:var(--teal)"></div></div>
+        </div>
+        <div class="prog-wrap">
+          <div class="prog-label"><span><strong>>24 ชั่วโมง ❌</strong></span><span style="color:var(--red)"><strong>15 (78.9%)</strong></span></div>
+          <div class="prog-bar" style="height:12px;"><div class="prog-fill" style="width:78.9%;background:var(--red)"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div class="card-title">ยา SP ที่ใช้ (n=19)</div></div>
+      <div class="org-list" style="margin-top:8px;">
+        <div class="org-row">
+          <div class="org-name" style="color:var(--red);">Ceftriaxone ❌</div>
+          <div class="org-bar-wrap"><div class="org-bar-fill" style="width:26.3%;background:var(--red)"><span class="org-bar-num">26.3%</span></div></div>
+          <span class="badge badge-red">ไม่เหมาะสม</span>
+        </div>
+        <div class="org-row">
+          <div class="org-name" style="color:var(--green);">Cefazolin ✅</div>
+          <div class="org-bar-wrap"><div class="org-bar-fill" style="width:21.1%;background:var(--green)"><span class="org-bar-num">21.1%</span></div></div>
+          <span class="badge badge-green">First-line</span>
+        </div>
+        <div class="org-row">
+          <div class="org-name" style="color:var(--green);">Clindamycin ✅</div>
+          <div class="org-bar-wrap"><div class="org-bar-fill" style="width:15.8%;background:var(--green)"><span class="org-bar-num">15.8%</span></div></div>
+          <span class="badge badge-green">Alternative</span>
+        </div>
+        <div class="org-row">
+          <div class="org-name" style="color:var(--amber);">Levofloxacin ⚠️</div>
+          <div class="org-bar-wrap"><div class="org-bar-fill" style="width:10.5%;background:var(--amber)"><span class="org-bar-num">10.5%</span></div></div>
+          <span class="badge badge-amber">ควรระวัง</span>
+        </div>
+        <div class="org-row">
+          <div class="org-name" style="color:var(--teal);">Metronidazole ✅</div>
+          <div class="org-bar-wrap"><div class="org-bar-fill" style="width:10.5%;background:var(--teal)"><span class="org-bar-num">10.5%</span></div></div>
+          <span class="badge badge-teal">Colorectal</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div class="card-title">ประเภทผ่าตัด (n=39)</div></div>
+      <div style="height:220px;"><canvas id="surgeryChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="sec-head">
+    <div><div class="sec-title">✅ ความเหมาะสมในการใช้ยา</div><div class="sec-sub">Appropriateness (n=111 Non-HAI prescriptions)</div></div>
+    <div class="sec-line"></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-head"><div class="card-title">ความเหมาะสม 4 ด้าน (Stacked %)</div></div>
+      <div style="height:250px;"><canvas id="appropChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-title">การปฏิบัติตามแนวทาง</div></div>
+      <div style="text-align:center;padding:14px 0 10px;">
+        <div style="font-size:46px;font-weight:800;font-family:var(--font-mono);color:var(--green)">69.4%</div>
+        <div style="font-size:13px;color:var(--gray3)">Guideline adherence (77/111)</div>
+      </div>
+      <div class="prog-wrap">
+        <div class="prog-label"><span>✅ ปฏิบัติตาม</span><span>77 (69.4%)</span></div>
+        <div class="prog-bar" style="height:11px;"><div class="prog-fill" style="width:69.4%;background:linear-gradient(90deg,var(--green),#43E086)"></div></div>
+      </div>
+      <div class="prog-wrap">
+        <div class="prog-label"><span>❌ ไม่ปฏิบัติตาม</span><span>20 (18.0%)</span></div>
+        <div class="prog-bar" style="height:11px;"><div class="prog-fill" style="width:18%;background:var(--red)"></div></div>
+      </div>
+      <div class="prog-wrap">
+        <div class="prog-label"><span>⬜ ไม่มีแนวทาง</span><span>14 (12.6%)</span></div>
+        <div class="prog-bar" style="height:11px;"><div class="prog-fill" style="width:12.6%;background:var(--gray5)"></div></div>
+      </div>
+      <div class="divider"></div>
+      <div class="alert alert-amber" style="font-size:12.5px;margin-bottom:8px;">
+        <span>⚠️</span><div>Empiric treatment <strong>91.0%</strong> — ควรเพิ่มอัตราส่งเพาะเชื้อก่อนให้ยา</div>
+      </div>
+      <div class="alert alert-red" style="font-size:12.5px;">
+        <span>❌</span><div>Indication ไม่เหมาะสม <strong>28.8%</strong> — ต้องทบทวน AMS</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</section>
+
+<!-- ═══════════════════ TAB 5: ข้อเสนอแนะ ═══════════════════ -->
+<section class="page-section" id="tab5">
+<div class="content">
+
+  <div class="alert alert-blue" style="font-size:14px;padding:15px 18px;">
+    <span class="alert-icon">🎯</span>
+    <div><strong>แผนปฏิบัติการ Antimicrobial Stewardship Program (ASP)</strong> — แบ่ง 3 ระยะตามความเร่งด่วน</div>
+  </div>
+
+  <div class="prio-grid" style="margin-top:18px;margin-bottom:22px;">
+    <div class="prio-card p1">
+      <div class="prio-head"><span>🔴</span> P1 — เร่งด่วน (ภายใน 1 เดือน)</div>
+      <div class="prio-item">แก้นโยบาย SP: ≤24h · Cefazolin first-line</div>
+      <div class="prio-item">AMS intervention รายสัปดาห์ Ward 6 + ICU</div>
+      <div class="prio-item">Pre-authorization Carbapenem โดยทีม AMS</div>
+      <div class="prio-item">Vancomycin TDM ทุกราย</div>
+      <div class="prio-item">ส่ง Culture ก่อนให้ยาทุกครั้งที่เป็นไปได้</div>
+    </div>
+    <div class="prio-card p2">
+      <div class="prio-head"><span>🟡</span> P2 — ระยะกลาง (1–3 เดือน)</div>
+      <div class="prio-item">De-escalation program + Culture alert</div>
+      <div class="prio-item">ตั้งเป้า Access ≥50% ภายใน 1 ปี</div>
+      <div class="prio-item">MDRO surveillance: A. baumannii CRAB</div>
+      <div class="prio-item">Update Melioidosis protocol</div>
+      <div class="prio-item">ทบทวน ATB ในผู้ป่วยติดเชื้อไวรัส</div>
+    </div>
+    <div class="prio-card p3">
+      <div class="prio-head"><span>🔵</span> P3 — ระยะยาว (3–12 เดือน)</div>
+      <div class="prio-item">Annual antibiogram จากข้อมูล local</div>
+      <div class="prio-item">พัฒนา guideline: CAP, UTI, Sepsis</div>
+      <div class="prio-item">ทำ PPS ซ้ำในอีก 12 เดือน</div>
+      <div class="prio-item">อบรม AMR/AWaRe/AMS ทุกสาขา</div>
+    </div>
+  </div>
+
+  <div class="sec-head">
+    <div><div class="sec-title">📈 ตัวชี้วัดสำคัญ (KPI Summary)</div></div>
+    <div class="sec-line"></div>
+  </div>
+  <div class="card">
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>ตัวชี้วัด (KPI)</th><th>ค่าที่พบ</th><th>เป้าหมาย</th><th>สถานะ</th><th>Priority</th></tr></thead>
+        <tbody>
+          <tr><td>Antibiotic Prevalence Rate</td><td class="tbl-num">51.3%</td><td>≤44%</td><td><span class="badge badge-red">❌ เกินเป้า</span></td><td><span class="badge badge-amber">P1</span></td></tr>
+          <tr><td>WHO AWaRe — Access %</td><td class="tbl-num">31.9%</td><td>≥60%</td><td><span class="badge badge-red">❌ ต่ำกว่าเป้า</span></td><td><span class="badge badge-amber">P1</span></td></tr>
+          <tr><td>SP Duration ≤24 ชั่วโมง</td><td class="tbl-num">21.1%</td><td>≥95%</td><td><span class="badge badge-red">❌ เร่งด่วน</span></td><td><span class="badge badge-red">P1 ‼️</span></td></tr>
+          <tr><td>SP Drug: Cefazolin first-line</td><td class="tbl-num">21.1%</td><td>≥80%</td><td><span class="badge badge-red">❌ ต่ำมาก</span></td><td><span class="badge badge-amber">P1</span></td></tr>
+          <tr><td>Culture sent before ATB</td><td class="tbl-num">57.9%</td><td>≥70%</td><td><span class="badge badge-amber">⚠️ ปรับปรุง</span></td><td><span class="badge badge-blue">P2</span></td></tr>
+          <tr><td>Indication appropriateness</td><td class="tbl-num">71.2%</td><td>≥90%</td><td><span class="badge badge-amber">⚠️ ปรับปรุง</span></td><td><span class="badge badge-amber">P1</span></td></tr>
+          <tr><td>Dose appropriateness</td><td class="tbl-num">95.5%</td><td>≥95%</td><td><span class="badge badge-green">✅ ผ่านเกณฑ์</span></td><td><span class="badge badge-gray">—</span></td></tr>
+          <tr><td>Route appropriateness</td><td class="tbl-num">100%</td><td>≥95%</td><td><span class="badge badge-green">✅ ดีเยี่ยม</span></td><td><span class="badge badge-gray">—</span></td></tr>
+          <tr><td>Guideline adherence</td><td class="tbl-num">69.4%</td><td>≥85%</td><td><span class="badge badge-amber">⚠️ ปรับปรุง</span></td><td><span class="badge badge-blue">P2</span></td></tr>
+          <tr><td>Reserve antibiotic use</td><td class="tbl-num">0%</td><td>&lt;2%</td><td><span class="badge badge-green">✅ ดีเยี่ยม</span></td><td><span class="badge badge-gray">—</span></td></tr>
+          <tr><td>ICU antibiotic prevalence</td><td class="tbl-num">80.0%</td><td>เฝ้าระวัง</td><td><span class="badge badge-amber">⚠️ สูง</span></td><td><span class="badge badge-blue">P2</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div style="margin-top:18px;background:linear-gradient(135deg,#F0F4FF,#E8EEFF);border:1px solid #C5D0F5;border-radius:var(--radius);padding:20px 24px;">
+    <div style="font-size:16px;font-weight:800;color:var(--navy);margin-bottom:10px;">📋 สรุปผล (Conclusion)</div>
+    <div style="font-size:14px;color:var(--gray2);line-height:1.85;">
+      โรงพยาบาลพังงามี <strong>Prevalence Rate 51.3%</strong> สูงกว่าค่าเฉลี่ยภูมิภาคเอเชียตะวันออกเฉียงใต้ (36–44%) ปัญหาเร่งด่วนที่สุดคือ
+      <strong style="color:var(--red)">Surgical Prophylaxis นานเกิน 24 ชั่วโมง 78.9%</strong> และ <strong style="color:var(--red)">Access antibiotic เพียง 31.9%</strong>
+      ต่ำกว่าเป้าหมาย WHO ≥60% อย่างมีนัยสำคัญ ด้านดีมี Route appropriateness 100% และไม่มีการใช้ Reserve antibiotic เลย
+      แนะนำให้เร่งดำเนิน <strong>Antimicrobial Stewardship Program</strong> โดยเน้น SP protocol, AWaRe monitoring,
+      MDRO surveillance (<em>A. baumannii</em>) และ de-escalation program และควรทำ PPS ซ้ำในอีก 12 เดือน
+    </div>
+  </div>
+
+</div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  Antibiotic PPS 2568 · โรงพยาบาลพังงา &nbsp;·&nbsp; วิเคราะห์โดย: เภสัชกร / นักวิเคราะห์สถิติ / แพทย์ &nbsp;·&nbsp; สำรวจ 8–12 กันยายน 2568
+</footer>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────────────
+const WARDS = [
+  {name:'Ward 6 ASW',type:'Surgical',total:7,rx:6,pct:85.7},
+  {name:'ICU (W8)',type:'ICU',total:5,rx:4,pct:80.0},
+  {name:'Ward 2 AMW',type:'Medical',total:17,rx:11,pct:64.7},
+  {name:'Ward 1 AMW',type:'Medical',total:14,rx:9,pct:64.3},
+  {name:'Ward 3 AMW',type:'Medical',total:8,rx:5,pct:62.5},
+  {name:'Ward 4 ASW',type:'Surgical',total:8,rx:5,pct:62.5},
+  {name:'Ward 12 Mixed',type:'Mixed',total:12,rx:7,pct:58.3},
+  {name:'NICU (W14)',type:'NICU',total:2,rx:1,pct:50.0},
+  {name:'Ward 7 ASW',type:'Surgical',total:21,rx:10,pct:47.6},
+  {name:'Ward 9 Ped',type:'Pediatric',total:5,rx:2,pct:40.0},
+  {name:'Ward 11 OB',type:'OB/GYN',total:13,rx:4,pct:30.8},
+  {name:'Ward 15 Psych',type:'Psychiatry',total:14,rx:4,pct:28.6},
+  {name:'PICU (W16)',type:'PICU',total:1,rx:1,pct:100},
+  {name:'Ward 10 OB',type:'OB/GYN',total:18,rx:0,pct:0},
+  {name:'Ward 13 Mixed',type:'Mixed',total:17,rx:0,pct:0},
+];
+
+function wardColor(p){
+  if(p>=80)return{bg:'#FDECEA',text:'#B71C1C',bar:'#D63031',border:'#FFCDD2'};
+  if(p>=60)return{bg:'#FFF3E0',text:'#7A3D00',bar:'#E07A12',border:'#FFE0B2'};
+  if(p>=40)return{bg:'#FFFDE7',text:'#5D4500',bar:'#F9A825',border:'#FFF9C4'};
+  if(p>0)  return{bg:'#E8F8EF',text:'#0A4D2B',bar:'#1B9E5B',border:'#C8EFD9'};
+  return        {bg:'#F4F6FB',text:'#6B7499',bar:'#C8CEDF',border:'#DDE3F0'};
+}
+
+// ─── TAB SWITCH ──────────────────────────────────────────────────────────────
+const charts = {};
+function switchTab(n){
+  document.querySelectorAll('.page-section').forEach((s,i)=>s.classList.toggle('active',i===n));
+  document.querySelectorAll('.nav-tab').forEach((t,i)=>t.classList.toggle('active',i===n));
+  ({0:initTab0,1:initTab1,2:initTab2,3:initTab3,4:initTab4,5:()=>{}})[n]();
+}
+function mc(id,cfg){
+  if(charts[id]) charts[id].destroy();
+  const el=document.getElementById(id);
+  if(el) charts[id]=new Chart(el,cfg);
+}
+
+// ─── BUILD DOM ───────────────────────────────────────────────────────────────
+function buildWardGrid(){
+  const el=document.getElementById('wardGrid');
+  WARDS.forEach(w=>{
+    const c=wardColor(w.pct);
+    el.innerHTML+=`<div class="ward-tile" style="background:${c.bg};border-color:${c.border}">
+      <div class="ward-name" style="color:${c.text}">${w.name}</div>
+      <div class="ward-pct" style="color:${c.text}">${w.pct}%</div>
+      <div class="ward-info" style="color:${c.text}">${w.type} · ${w.rx}/${w.total} ราย</div>
+      <div class="ward-bar"><div class="ward-bar-fill" style="width:${w.pct}%;background:${c.bar}"></div></div>
+    </div>`;
+  });
+}
+function buildWardTable(){
+  const el=document.getElementById('wardTableBody');
+  WARDS.forEach(w=>{
+    const c=wardColor(w.pct);
+    const icon=w.pct>=80?'🔴':w.pct>=60?'🟠':w.pct>=40?'🟡':w.pct>0?'🟢':'⬜';
+    el.innerHTML+=`<tr>
+      <td><strong>${w.name}</strong></td><td>${w.type}</td>
+      <td class="tbl-num">${w.total}</td><td class="tbl-num">${w.rx}</td>
+      <td><span style="font-family:var(--font-mono);font-weight:700;color:${c.text}">${w.pct}%</span></td>
+      <td>${icon}</td>
+    </tr>`;
+  });
+}
+function buildOrgList(){
+  const orgs=[
+    {name:'A. baumannii',n:28,pct:100,cls:'badge-red',lbl:'CRAB ⚠️',col:'#D63031'},
+    {name:'S. aureus',n:11,pct:39,cls:'badge-amber',lbl:'MRSA?',col:'#2B5CE6'},
+    {name:'C. freundii',n:11,pct:39,cls:'badge-amber',lbl:'ESBL?',col:'#D63031'},
+    {name:'P. aeruginosa',n:9,pct:32,cls:'badge-red',lbl:'MDR ⚠️',col:'#D63031'},
+    {name:'K. pneumoniae',n:8,pct:29,cls:'badge-amber',lbl:'ESBL?',col:'#E07A12'},
+    {name:'E. coli',n:7,pct:25,cls:'badge-amber',lbl:'ESBL?',col:'#E07A12'},
+    {name:'S. epidermidis',n:7,pct:25,cls:'badge-gray',lbl:'Low risk',col:'#9CA3C4'},
+    {name:'S. pneumoniae',n:6,pct:21,cls:'badge-blue',lbl:'CAP',col:'#2B5CE6'},
+    {name:'Viral pathogens',n:7,pct:25,cls:'badge-teal',lbl:'ทบทวน ATB',col:'#0A9BAD'},
+    {name:'B. pseudomallei',n:2,pct:7,cls:'badge-red',lbl:'Melioidosis',col:'#7C3AED'},
+  ];
+  const el=document.getElementById('orgList');
+  orgs.forEach(o=>{
+    el.innerHTML+=`<div class="org-row">
+      <div class="org-name"><em>${o.name}</em></div>
+      <div class="org-bar-wrap"><div class="org-bar-fill" style="width:${o.pct}%;background:${o.col}"><span class="org-bar-num">${o.n}</span></div></div>
+      <div><span class="badge ${o.cls}">${o.lbl}</span></div>
+    </div>`;
+  });
+}
+
+// ─── CHARTS ──────────────────────────────────────────────────────────────────
+const DEF_OPTS={responsive:true,maintainAspectRatio:false};
+const FONT={family:'Sarabun',size:12};
+
+function initTab0(){
+  mc('infTypeChart',{type:'doughnut',data:{
+    labels:['CAI (42.9%)','HAI (3.2%)','Surgery (25.0%)','ไม่มีการติดเชื้อ'],
+    datasets:[{data:[67,5,39,45],backgroundColor:['#2B5CE6','#D63031','#0A9BAD','#C8CEDF'],
+      borderWidth:3,borderColor:'#fff',hoverOffset:5}]
+  },options:{cutout:'68%',plugins:{legend:{display:false}},...DEF_OPTS}});
+
+  mc('indicationChart',{type:'bar',data:{
+    labels:['CAI','SP','MP','HAI','Other'],
+    datasets:[{data:[74,19,13,8,5],
+      backgroundColor:['#2B5CE6','#0A9BAD','#E07A12','#D63031','#9CA3C4'],
+      borderRadius:6,borderSkipped:false}]
+  },options:{indexAxis:'y',...DEF_OPTS,plugins:{legend:{display:false}},
+    scales:{x:{grid:{color:'#DDE3F0'},ticks:{font:FONT}},y:{grid:{display:false},ticks:{font:FONT}}}}});
+}
+
+function initTab1(){
+  mc('genderChart',{type:'doughnut',data:{
+    labels:['ชาย (51.9%)','หญิง (48.1%)'],
+    datasets:[{data:[81,75],backgroundColor:['#2B5CE6','#E07A12'],borderWidth:3,borderColor:'#fff',hoverOffset:4}]
+  },options:{cutout:'60%',plugins:{legend:{position:'bottom',labels:{font:FONT}}},...DEF_OPTS}});
+
+  mc('outcomeChart',{type:'doughnut',data:{
+    labels:['หาย (94.2%)','เสียชีวิต (3.2%)','Refer','อื่นๆ'],
+    datasets:[{data:[147,5,2,2],backgroundColor:['#1B9E5B','#D63031','#E07A12','#9CA3C4'],borderWidth:3,borderColor:'#fff',hoverOffset:4}]
+  },options:{cutout:'60%',plugins:{legend:{position:'bottom',labels:{font:{family:'Sarabun',size:11}}}},...DEF_OPTS}});
+
+  mc('treatmentChart',{type:'doughnut',data:{
+    labels:['Empiric (91.0%)','Documented (9.0%)'],
+    datasets:[{data:[101,10],backgroundColor:['#E07A12','#1B9E5B'],borderWidth:3,borderColor:'#fff',hoverOffset:4}]
+  },options:{cutout:'60%',plugins:{legend:{position:'bottom',labels:{font:FONT}}},...DEF_OPTS}});
+}
+
+function initTab2(){
+  mc('awareDonut',{type:'doughnut',data:{
+    labels:['Access 31.9%','Watch 66.4%','N/A 1.7%'],
+    datasets:[{data:[38,79,2],backgroundColor:['#1B9E5B','#E07A12','#C8CEDF'],
+      borderWidth:3,borderColor:'#fff',hoverOffset:6}]
+  },options:{cutout:'68%',plugins:{legend:{display:false}},...DEF_OPTS}});
+
+  mc('topAbxChart',{type:'bar',data:{
+    labels:['Ceftriaxone','Cefazolin','Azithromycin','Meropenem','Clindamycin','Pip-Tazo','Cefotaxime','Vancomycin','Ceftazidime','Levofloxacin'],
+    datasets:[{label:'n',data:[29,12,10,9,9,8,6,6,5,5],
+      backgroundColor:['#E07A12','#1B9E5B','#E07A12','#E07A12','#1B9E5B','#E07A12','#E07A12','#E07A12','#E07A12','#E07A12'],
+      borderRadius:5,borderSkipped:false}]
+  },options:{indexAxis:'y',...DEF_OPTS,plugins:{legend:{display:false}},
+    scales:{x:{grid:{color:'#DDE3F0'},ticks:{font:FONT}},y:{grid:{display:false},ticks:{font:FONT}}}}});
+
+  mc('drugClassChart',{type:'bar',data:{
+    labels:['Cephalosporins','Pen+BLI','Macrolides','Lincosamides','Carbapenems','Glycopeptides','Quinolones','Others'],
+    datasets:[{data:[54,10,10,9,9,6,6,15],
+      backgroundColor:['#2B5CE6','#0A9BAD','#E07A12','#1B9E5B','#D63031','#7C3AED','#F9A825','#9CA3C4'],
+      borderRadius:6,borderSkipped:false}]
+  },options:{...DEF_OPTS,plugins:{legend:{display:false}},
+    scales:{x:{grid:{display:false},ticks:{font:FONT}},y:{grid:{color:'#DDE3F0'},ticks:{font:FONT}}}}});
+}
+
+function initTab3(){
+  mc('cultureChart',{type:'doughnut',data:{
+    labels:['ก่อนให้ยา 57.9%','หลังให้ยา 10.1%','ไม่ส่ง 31.3%','N/A 0.7%'],
+    datasets:[{data:[172,30,93,2],
+      backgroundColor:['#1B9E5B','#E07A12','#D63031','#C8CEDF'],
+      borderWidth:3,borderColor:'#fff',hoverOffset:5}]
+  },options:{cutout:'62%',plugins:{legend:{position:'bottom',labels:{font:{family:'Sarabun',size:11.5}}}},...DEF_OPTS}});
+}
+
+function initTab4(){
+  mc('surgeryChart',{type:'bar',data:{
+    labels:['Other','Secondary intention','I&D abscess','Appendectomy','Cesarean','Colostomy','Cholecystectomy','Exploratory lap'],
+    datasets:[{data:[14,5,3,2,2,1,1,1],
+      backgroundColor:['#2B5CE6','#0A9BAD','#E07A12','#1B9E5B','#D63031','#7C3AED','#F9A825','#9CA3C4'],
+      borderRadius:5,borderSkipped:false}]
+  },options:{indexAxis:'y',...DEF_OPTS,plugins:{legend:{display:false}},
+    scales:{x:{grid:{color:'#DDE3F0'},ticks:{font:FONT}},y:{grid:{display:false},ticks:{font:{family:'Sarabun',size:11.5}}}}}});
+
+  mc('appropChart',{type:'bar',data:{
+    labels:['Indication','Dose','Route','Guideline adherence'],
+    datasets:[
+      {label:'เหมาะสม (%)',data:[71.2,95.5,100,69.4],backgroundColor:'#1B9E5B',borderRadius:5},
+      {label:'ไม่เหมาะสม (%)',data:[28.8,4.5,0,18.0],backgroundColor:'#D63031',borderRadius:5}
+    ]
+  },options:{...DEF_OPTS,plugins:{legend:{position:'bottom',labels:{font:FONT}}},
+    scales:{x:{stacked:true,grid:{display:false},ticks:{font:{family:'Sarabun',size:13}}},
+      y:{stacked:true,grid:{color:'#DDE3F0'},max:100,ticks:{callback:v=>v+'%',font:FONT}}}}});
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded',()=>{
+  buildWardGrid();
+  buildWardTable();
+  buildOrgList();
+  initTab0();
+});
+</script>
+</body>
+</html>
